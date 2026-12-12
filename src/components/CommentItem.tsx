@@ -1,97 +1,94 @@
 import type { CSSProperties } from 'react';
 import { useCommentTreeConfig } from '@/context/CommentTreeContext';
-import { countDescendants, DEFAULT_THREAD_PALETTE, pickByDepth } from '@/utils';
-import { ICommentItemProps } from '@/types/ICommentItem.interface';
-import { ICommentSlotContext } from '@/types/ICommentTree.interface';
+import { countDescendants, pickByDepth } from '@/utils';
+import { ICommentAuthor, ICommentNode } from '@/types/IComments.interface';
+import { ICommentSlotContext, TCommentPart, TCommentSlot } from '@/types/ICommentTree.interface';
+import { Toggle } from './parts/Toggle';
+import { Collapsed } from './parts/Collapsed';
+import { Avatar } from './parts/Avatar';
+import { Author } from './parts/Author';
+import { Timestamp } from './parts/Timestamp';
+import { Score } from './parts/Score';
 
-export function CommentItem({ comment, depth, collapsed, onToggle }: ICommentItemProps) {
+const MIN_RAIL = 24;
+
+interface CommentItemProps {
+  comment: ICommentNode;
+  depth: number;
+  collapsed: ReadonlySet<string | number>;
+  onToggle: (id: string | number) => void;
+}
+
+export function CommentItem({ comment, depth, collapsed, onToggle }: CommentItemProps) {
   const config = useCommentTreeConfig();
   const children = comment.children ?? [];
   const isCollapsed = collapsed.has(comment.id);
   const hasChildren = children.length > 0;
-  const canCollapse = config.collapsible && children.length > 0;
-  const hiddenCount = countDescendants(comment);
+  const canCollapse = config.collapsible && hasChildren;
+  const atDepthLimit = depth >= config.maxDepth;
+
+  const indent = atDepthLimit ? MIN_RAIL : Math.max(config.indent, MIN_RAIL);
+
+  const author: ICommentAuthor =
+    typeof comment.author === 'string'
+      ? { id: comment.author, name: comment.author }
+      : comment.author;
 
   const ctx: ICommentSlotContext = {
+    author,
     depth,
     isCollapsed,
     hasChildren,
-    hiddenCount,
+    hiddenCount: countDescendants(comment),
+    atDepthLimit,
     config,
     toggle: () => onToggle(comment.id),
   };
 
-  const hasHead =
-    canCollapse ||
-    Boolean(
-      config.renderAvatar ||
-      config.renderAuthor ||
-      config.renderTimestamp ||
-      config.renderScore ||
-      config.renderMeta,
-    );
+  const part = (slot: TCommentSlot | undefined, Default: TCommentPart) =>
+    slot ? slot(comment, ctx) : <Default comment={comment} ctx={ctx} />;
 
-  const threadColor = config.rainbowThreads
-    ? pickByDepth(depth, DEFAULT_THREAD_PALETTE)
-    : 'var(--yact-line, currentColor)';
+  const palette = config.threadPalette;
+  const colored = palette && palette.length > 0;
+  const indentPx = `${indent}px`;
 
   const itemStyle = {
     '--yact-depth': String(depth),
-    '--yact-indent': `${config.indent}px`,
-    '--yact-thread': threadColor,
+    '--yact-indent': indentPx,
+    '--yact-thread': colored ? pickByDepth(depth, palette) : 'var(--yact-line)',
+    '--yact-parent-thread': colored
+      ? pickByDepth(Math.max(depth - 1, 0), palette)
+      : 'var(--yact-line)',
+    '--yact-thread-width': config.renderThreadLine ? '0px' : undefined,
   } as CSSProperties;
 
   return (
-    <li className="yact-item" style={itemStyle}>
-      {config.showThreadLines && (
-        <button
-          type="button"
-          className="yact-rail"
-          disabled={!canCollapse}
-          aria-label={isCollapsed ? config.labels.expand : config.labels.collapse}
-          onClick={ctx.toggle}
-        />
-      )}
+    <li className="yact-item" data-depth={depth} style={itemStyle}>
+      <div className="yact-rail">
+        {config.renderThreadLine ? (
+          config.renderThreadLine(comment, ctx)
+        ) : (
+          (!isCollapsed && hasChildren) && <span className="yact-line" aria-hidden="true" />
+        )}
+        {canCollapse && part(config.renderToggle, Toggle)}
+      </div>
 
-      <div className="yact-main">
+      <div className="yact-body">
         {isCollapsed ? (
-          (config.renderCollapsed?.(comment, ctx) ?? (
-            <div className="yact-collapsed">
-              {canCollapse && (
-                <button
-                  type="button"
-                  className="yact-toggle"
-                  onClick={ctx.toggle}
-                  aria-label={config.labels.expand}
-                >
-                  +
-                </button>
-              )}
-              {config.renderAuthor?.(comment, ctx)}
-              <span className="yact-hidden">{config.labels.hiddenReplies(hiddenCount)}</span>
-            </div>
-          ))
+          config.renderCollapsed ? (
+            config.renderCollapsed(comment, ctx)
+          ) : (
+            <Collapsed comment={comment} ctx={ctx} />
+          )
         ) : (
           <>
-            {hasHead && (
-              <div className="yact-head">
-                {canCollapse && (
-                  <button
-                    type="button"
-                    className="yact-toggle"
-                    onClick={ctx.toggle}
-                    aria-label={config.labels.collapse}
-                  >
-                    −
-                  </button>
-                )}
-                {config.renderAvatar?.(comment, ctx)}
-                {config.renderAuthor?.(comment, ctx)}
-                {config.renderTimestamp?.(comment, ctx)}
-                {config.renderScore?.(comment, ctx)}
-                {config.renderMeta?.(comment, ctx)}
-              </div>
-            )}
+            <div className="yact-head">
+              {part(config.renderAvatar, Avatar)}
+              {part(config.renderAuthor, Author)}
+              {part(config.renderTimestamp, Timestamp)}
+              {part(config.renderScore, Score)}
+              {config.renderMeta?.(comment, ctx)}
+            </div>
 
             <div className="yact-content">
               {config.renderContent?.(comment, ctx) ?? comment.content}
@@ -100,23 +97,23 @@ export function CommentItem({ comment, depth, collapsed, onToggle }: ICommentIte
             {config.renderActions && (
               <div className="yact-actions">{config.renderActions(comment, ctx)}</div>
             )}
-
-            {hasChildren && (
-              <ul className="yact-children">
-                {children.map((child) => (
-                  <CommentItem
-                    key={child.id}
-                    comment={child}
-                    depth={depth + 1}
-                    collapsed={collapsed}
-                    onToggle={onToggle}
-                  />
-                ))}
-              </ul>
-            )}
           </>
         )}
       </div>
+
+      {!isCollapsed && hasChildren && (
+        <ul className="yact-children">
+          {children.map((child) => (
+            <CommentItem
+              key={child.id}
+              comment={child}
+              depth={depth + 1}
+              collapsed={collapsed}
+              onToggle={onToggle}
+            />
+          ))}
+        </ul>
+      )}
     </li>
   );
 }

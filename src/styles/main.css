@@ -1,22 +1,26 @@
 .yact {
   --yact-accent: #4d7cff;
-  --yact-font-family:
-    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --yact-font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   --yact-font-size: 14px;
   --yact-font-scale: 1;
-  --yact-gap: 10px;
+  --yact-gap: 24px;
   --yact-pad: 14px;
   --yact-avatar: 28px;
-  --yact-indent: 22px;
+  --yact-indent: 28px;
   --yact-thread-width: 2px;
+  --yact-elbow: 14px;
+  --yact-toggle-size: 16px;
   --yact-radius: 12px;
 
   --yact-bg: #0b0f17;
   --yact-surface: #121826;
+  --yact-surface-2: #182031;
   --yact-border: #212b3d;
   --yact-line: #2a3448;
   --yact-text: #e7ecf6;
   --yact-muted: #8592ab;
+
+  --yact-spine-left: calc((var(--yact-indent) + var(--yact-thread-width)) / -2);
 
   box-sizing: border-box;
   padding: var(--yact-pad);
@@ -39,6 +43,7 @@
 .yact[data-yact-theme='light'] {
   --yact-bg: #fbfcfe;
   --yact-surface: #ffffff;
+  --yact-surface-2: #f2f5fa;
   --yact-border: #e2e8f2;
   --yact-line: #d3dbe8;
   --yact-text: #111726;
@@ -46,21 +51,18 @@
 }
 
 .yact[data-yact-density='compact'] {
-  --yact-gap: 6px;
   --yact-pad: 10px;
   --yact-avatar: 22px;
   --yact-font-scale: 0.94;
 }
 
 .yact[data-yact-density='cozy'] {
-  --yact-gap: 10px;
   --yact-pad: 14px;
   --yact-avatar: 28px;
   --yact-font-scale: 1;
 }
 
 .yact[data-yact-density='roomy'] {
-  --yact-gap: 15px;
   --yact-pad: 20px;
   --yact-avatar: 34px;
   --yact-font-scale: 1.07;
@@ -74,54 +76,125 @@
 }
 
 .yact-item {
-  display: flex;
-  align-items: stretch;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--yact-indent) minmax(0, 1fr);
+  row-gap: var(--yact-gap);
+  padding-bottom: var(--yact-gap);
 }
 
-.yact-main {
-  flex: 1;
-  min-width: 0;
-  padding-bottom: var(--yact-gap);
+.yact-list > .yact-item:last-child,
+.yact-children > .yact-item:last-child {
+  padding-bottom: 0;
 }
 
 .yact-rail {
   position: relative;
-  flex: 0 0 var(--yact-indent);
-  width: var(--yact-indent);
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
+  grid-column: 1;
+  grid-row: 1;
 }
 
-.yact-rail::before {
-  content: '';
+.yact-body {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+}
+
+.yact-children {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+/* собственная линия — строго по высоте тела */
+.yact-line {
   position: absolute;
-  inset: 2px auto 2px 50%;
+  top: 0;
+  bottom: 0;
+  left: 50%;
   width: var(--yact-thread-width);
   transform: translateX(-50%);
   border-radius: 999px;
   background: var(--yact-thread, var(--yact-line));
+}
+
+.yact-item:not([data-depth='0']) > .yact-rail > .yact-line {
+  top: calc(var(--yact-elbow) - var(--yact-thread-width));
+}
+
+/* elbow: от линии родителя к собственной */
+.yact-item:not([data-depth='0']) > .yact-rail::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: var(--yact-spine-left);
+  width: calc(var(--yact-indent) + var(--yact-thread-width) / 2);
+  height: var(--yact-elbow);
+  border-left: var(--yact-thread-width) solid var(--yact-parent-thread, var(--yact-line));
+  border-bottom: var(--yact-thread-width) solid var(--yact-parent-thread, var(--yact-line));
+  border-bottom-left-radius: var(--yact-elbow);
+}
+
+/* спина уровня: сегмент сквозь себя рисует каждый потомок, кроме последнего */
+.yact-item:not([data-depth='0'])::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--yact-spine-left);
+  width: var(--yact-thread-width);
+  border-radius: 999px;
+  background: var(--yact-parent-thread, var(--yact-line));
+}
+
+.yact-children > .yact-item:first-child::after {
+  top: calc(var(--yact-gap) * -1);
+}
+
+.yact-children > .yact-item:last-child::after {
+  display: none;
+}
+
+.yact-children > .yact-item:first-child:last-child::after {
+  display: block;
+  bottom: auto;
+  height: var(--yact-gap);
+}
+
+.yact-rail .yact-toggle {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--yact-toggle-size);
+  height: var(--yact-toggle-size);
+  padding: 0;
+  transform: translateX(-50%);
+  border: 1px solid var(--yact-line);
+  border-radius: 50%;
+  background: var(--yact-bg);
+  color: var(--yact-muted);
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
   transition:
-    background 0.15s ease,
-    width 0.15s ease;
+    color 0.15s ease,
+    border-color 0.15s ease;
 }
 
-.yact-rail:disabled {
-  cursor: default;
+.yact-item:not([data-depth='0']) > .yact-rail .yact-toggle {
+  top: calc(var(--yact-elbow) - var(--yact-toggle-size) / 2);
 }
 
-.yact-rail:not(:disabled):hover::before,
-.yact-rail:not(:disabled):focus-visible::before {
-  width: calc(var(--yact-thread-width) + 1px);
-  background: var(--yact-accent);
+.yact-rail .yact-toggle:hover {
+  border-color: var(--yact-accent);
+  color: var(--yact-accent);
 }
 
-.yact-rail:focus-visible {
+.yact-rail .yact-toggle:focus-visible {
   outline: 2px solid var(--yact-accent);
-  outline-offset: -2px;
-  border-radius: 4px;
+  outline-offset: 2px;
 }
 
 .yact-head {
@@ -130,6 +203,65 @@
   align-items: center;
   gap: 8px;
   min-height: var(--yact-avatar);
+}
+
+.yact-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--yact-avatar);
+  height: var(--yact-avatar);
+  border-radius: 50%;
+  object-fit: cover;
+  color: #08101f;
+  font-size: calc(var(--yact-avatar) * 0.4);
+  font-weight: 700;
+  box-shadow: 0 0 0 1px var(--yact-border);
+}
+
+.yact-author {
+  font-weight: 650;
+}
+
+.yact-badge,
+.yact-flair {
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.72em;
+  font-style: normal;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.yact-badge {
+  color: var(--yact-accent);
+  background: color-mix(in srgb, var(--yact-accent) 18%, transparent);
+}
+
+.yact-flair {
+  color: var(--yact-muted);
+  background: var(--yact-surface-2);
+}
+
+.yact-time,
+.yact-score {
+  color: var(--yact-muted);
+  font-size: 0.82em;
+  font-variant-numeric: tabular-nums;
+}
+
+.yact-score {
+  color: var(--yact-text);
+  font-weight: 650;
+  opacity: 0.85;
+}
+
+.yact-edited {
+  margin-left: 4px;
+  color: var(--yact-muted);
+  font-size: 0.82em;
+  font-style: italic;
 }
 
 .yact-content {
@@ -144,35 +276,6 @@
   align-items: center;
   gap: 6px;
   margin-top: 7px;
-}
-
-.yact-toggle {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 20px;
-  height: 20px;
-  padding: 0;
-  border: 1px solid var(--yact-border);
-  border-radius: 6px;
-  background: var(--yact-surface);
-  color: var(--yact-muted);
-  font-size: 13px;
-  line-height: 1;
-  cursor: pointer;
-  transition:
-    color 0.15s ease,
-    border-color 0.15s ease;
-}
-
-.yact-toggle:hover {
-  border-color: var(--yact-accent);
-  color: var(--yact-accent);
-}
-
-.yact-toggle:focus-visible {
-  outline: 2px solid var(--yact-accent);
-  outline-offset: 2px;
 }
 
 .yact-collapsed {
@@ -201,8 +304,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .yact-rail::before,
-  .yact-toggle {
+  .yact-rail .yact-toggle {
     transition: none;
   }
 }

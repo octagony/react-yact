@@ -41,7 +41,7 @@ export interface ICommentAuthor {
 
 export interface ICommentNode {
   id: string | number;
-  author: ICommentAuthor;
+  author: string | ICommentAuthor;
   content: string;
   createdAt: string | number | Date;
   editedAt?: string | number | Date | null;

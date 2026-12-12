@@ -36,7 +36,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run type-check && npm run lint && npm run format:check",
-    "prepare": "husky"
+    "prepare": "husky",
+    "demo": "vite",
+    "demo:build": "vite build"
   },
   "lint-staged": {
     "*.(js|jsx)": [
@@ -52,8 +54,10 @@
     "@eslint/js": "^9.39.5",
     "@rollup/plugin-alias": "^6.0.1",
     "@rollup/plugin-typescript": "^12.3.1",
+    "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-react": "^7.37.5",
@@ -68,6 +72,7 @@
     "tsc-alias": "^1.9.10",
     "tslib": "^2.9.1",
     "typescript": "~5.9.0",
-    "typescript-eslint": "^8.72.2"
+    "typescript-eslint": "^8.72.2",
+    "vite": "^8.3.8"
   }
 }

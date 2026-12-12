@@ -4,6 +4,7 @@ import type { ICommentTreeProps } from '@/types/ICommentTree.interface';
 import { CommentTreeProvider, useCommentTreeConfig } from '@/context/CommentTreeContext';
 import { CommentItem } from '@/components/CommentItem';
 import { collectCollapsibleIds } from '@/utils';
+import { Empty } from './parts/Empty';
 
 function CommentTreeRoot({
   comments,
@@ -47,6 +48,7 @@ function CommentTreeRoot({
     '--yact-accent': config.accent,
     '--yact-font-family': config.fontFamily,
     '--yact-font-size': `${config.fontSize}px`,
+    '--yact-gap': `${config.gap}px`,
   } as CSSProperties;
 
   return (
@@ -57,7 +59,11 @@ function CommentTreeRoot({
       style={rootStyle}
     >
       {comments.length === 0 ? (
-        (config.renderEmpty?.() ?? <div className="yact-empty">No comments yet.</div>)
+        config.renderEmpty ? (
+          config.renderEmpty()
+        ) : (
+          <Empty label={config.labels.empty} />
+        )
       ) : (
         <ul className="yact-list">
           {comments.map((comment) => (

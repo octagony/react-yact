@@ -38,26 +38,25 @@ export const DEFAULT_THREAD_PALETTE: readonly string[] = [
 ];
 
 export const DEFAULT_CONFIG: ICommentTreeConfig = {
-  theme: YACT_THEME_DARK,
-  density: YACT_DENSITY_COZY,
-  accent: '#4d7cff',
-  indent: 22,
-  maxDepth: 8,
-  fontSize: 14,
-  showThreadLines: true,
-  rainbowThreads: false,
-  collapsible: true,
-  autoCollapseDepth: 0,
   fontFamily:
     'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+  theme: 'dark',
+  density: 'cozy',
+  accent: '#4d7cff',
+  indent: 28,
+  maxDepth: 8,
+  fontSize: 14,
+  threadPalette: undefined,
+  collapsible: true,
+  autoCollapseDepth: 0,
   formatTime: formatRelativeTime,
+  gap: 18,
   labels: {
     op: 'OP',
-    edited: 'edited',
+    edited: 'Edited',
+    empty: 'Empty',
     collapse: 'Collapse thread',
     expand: 'Expand thread',
-    depthLimit: 'depth limit',
-    hiddenReplies: (count: number | string) =>
-      `${count} hidden ${count === 1 ? 'reply' : 'replies'}`,
+    hiddenReplies: (count) => `${count} hidden ${count === 1 ? 'reply' : 'replies'}`,
   },
 };

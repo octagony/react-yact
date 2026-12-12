@@ -5,15 +5,15 @@ import { createContext, useContext, useMemo } from 'react';
 const CommentTreeContext = createContext<ICommentTreeConfig>(DEFAULT_CONFIG);
 
 export function CommentTreeProvider({ children, ...overrides }: ICommentTreeProviderProps) {
+  const parent = useContext(CommentTreeContext);
+
   const config = useMemo<ICommentTreeConfig>(() => {
-    const merged = { ...DEFAULT_CONFIG, ...overrides };
-
+    const merged = { ...parent, ...overrides };
     if (overrides.labels) {
-      merged.labels = { ...DEFAULT_CONFIG.labels, ...overrides.labels };
+      merged.labels = { ...parent.labels, ...overrides.labels };
     }
-
     return merged;
-  }, [overrides]);
+  }, [parent, overrides]);
 
   return <CommentTreeContext.Provider value={config}>{children}</CommentTreeContext.Provider>;
 }
