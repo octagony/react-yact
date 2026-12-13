@@ -3,14 +3,14 @@ import { useCommentTreeConfig } from '@/context/CommentTreeContext';
 import { countDescendants, pickByDepth } from '@/utils';
 import { ICommentAuthor } from '@/types/IComments.interface';
 import { ICommentSlotContext, TCommentPart, TCommentSlot } from '@/types/ICommentTree.interface';
-import { ICommentItemProps } from "@/types/ICommentItem.interface";
+import { ICommentItemProps } from '@/types/ICommentItem.interface';
 import { Toggle } from '@/components/parts/Toggle';
 import { Collapsed } from '@/components/parts/Collapsed';
 import { Avatar } from '@/components/parts/Avatar';
 import { Author } from '@/components/parts/Author';
 import { Timestamp } from '@/components/parts/Timestamp';
 import { Score } from '@/components/parts/Score';
-import { MIN_RAIL } from "@/utils/constants";
+import { MIN_RAIL } from '@/utils/constants';
 
 export function CommentItem({
   comment,
@@ -74,11 +74,9 @@ export function CommentItem({
       {isNested && <span className={spineClass} aria-hidden="true" />}
 
       <div className="yact-rail">
-        {config.renderThreadLine ? (
-          config.renderThreadLine(comment, ctx)
-        ) : (
-          showLine && <span className="yact-line" aria-hidden="true" />
-        )}
+        {config.renderThreadLine
+          ? config.renderThreadLine(comment, ctx)
+          : showLine && <span className="yact-line" aria-hidden="true" />}
         {canCollapse && part(config.renderToggle, Toggle)}
       </div>
 

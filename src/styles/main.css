@@ -1,6 +1,7 @@
 .yact {
   --yact-accent: #4d7cff;
-  --yact-font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --yact-font-family:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   --yact-font-size: 14px;
   --yact-font-scale: 1;
   --yact-gap: 24px;
