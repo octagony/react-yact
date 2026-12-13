@@ -15,8 +15,8 @@ import { MIN_RAIL } from "@/utils/constants";
 export function CommentItem({
   comment,
   depth,
-  isFirst,
-  isLast,
+  isFirst = false,
+  isLast = false,
   collapsed,
   onToggle,
 }: ICommentItemProps) {

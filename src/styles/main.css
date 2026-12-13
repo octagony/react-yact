@@ -139,7 +139,7 @@
 .yact-line {
   position: absolute;
   z-index: 0;
-  top: 0;
+  top: calc(var(--yact-avatar) / 2 - var(--yact-toggle-size) / 2);
   bottom: 0;
   left: calc(100% - var(--yact-line-offset));
   width: var(--yact-thread-width);
@@ -172,7 +172,7 @@
 .yact-rail .yact-toggle {
   position: absolute;
   z-index: 2;
-  top: 0;
+  top: calc(var(--yact-avatar) / 2 - var(--yact-toggle-size) / 2);
   left: calc(100% - var(--yact-line-offset));
   display: grid;
   place-items: center;
@@ -190,10 +190,6 @@
   transition:
     color 0.15s ease,
     border-color 0.15s ease;
-}
-
-.yact-item:not([data-depth='0']) > .yact-rail .yact-toggle {
-  top: calc(var(--yact-elbow) + var(--yact-elbow-drop) - var(--yact-toggle-size) / 2);
 }
 
 .yact-rail .yact-toggle:hover {
