@@ -1,33 +1,36 @@
 import type { CSSProperties } from 'react';
 import { useCommentTreeConfig } from '@/context/CommentTreeContext';
 import { countDescendants, pickByDepth } from '@/utils';
-import { ICommentAuthor, ICommentNode } from '@/types/IComments.interface';
+import { ICommentAuthor } from '@/types/IComments.interface';
 import { ICommentSlotContext, TCommentPart, TCommentSlot } from '@/types/ICommentTree.interface';
-import { Toggle } from './parts/Toggle';
-import { Collapsed } from './parts/Collapsed';
-import { Avatar } from './parts/Avatar';
-import { Author } from './parts/Author';
-import { Timestamp } from './parts/Timestamp';
-import { Score } from './parts/Score';
+import { ICommentItemProps } from "@/types/ICommentItem.interface";
+import { Toggle } from '@/components/parts/Toggle';
+import { Collapsed } from '@/components/parts/Collapsed';
+import { Avatar } from '@/components/parts/Avatar';
+import { Author } from '@/components/parts/Author';
+import { Timestamp } from '@/components/parts/Timestamp';
+import { Score } from '@/components/parts/Score';
+import { MIN_RAIL } from "@/utils/constants";
 
-const MIN_RAIL = 24;
-
-interface CommentItemProps {
-  comment: ICommentNode;
-  depth: number;
-  collapsed: ReadonlySet<string | number>;
-  onToggle: (id: string | number) => void;
-}
-
-export function CommentItem({ comment, depth, collapsed, onToggle }: CommentItemProps) {
+export function CommentItem({
+  comment,
+  depth,
+  isFirst,
+  isLast,
+  collapsed,
+  onToggle,
+}: ICommentItemProps) {
   const config = useCommentTreeConfig();
   const children = comment.children ?? [];
   const isCollapsed = collapsed.has(comment.id);
   const hasChildren = children.length > 0;
   const canCollapse = config.collapsible && hasChildren;
   const atDepthLimit = depth >= config.maxDepth;
-
+  const isNested = depth > 0;
   const indent = atDepthLimit ? MIN_RAIL : Math.max(config.indent, MIN_RAIL);
+  const palette = config.threadPalette;
+  const colored = palette && palette.length > 0;
+  const showLine = !isCollapsed && hasChildren;
 
   const author: ICommentAuthor =
     typeof comment.author === 'string'
@@ -48,13 +51,17 @@ export function CommentItem({ comment, depth, collapsed, onToggle }: CommentItem
   const part = (slot: TCommentSlot | undefined, Default: TCommentPart) =>
     slot ? slot(comment, ctx) : <Default comment={comment} ctx={ctx} />;
 
-  const palette = config.threadPalette;
-  const colored = palette && palette.length > 0;
-  const indentPx = `${indent}px`;
+  const spineClass = [
+    'yact-spine',
+    isFirst ? 'yact-spine--first' : '',
+    isLast ? 'yact-spine--last' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   const itemStyle = {
     '--yact-depth': String(depth),
-    '--yact-indent': indentPx,
+    '--yact-indent': `${indent}px`,
     '--yact-thread': colored ? pickByDepth(depth, palette) : 'var(--yact-line)',
     '--yact-parent-thread': colored
       ? pickByDepth(Math.max(depth - 1, 0), palette)
@@ -63,12 +70,14 @@ export function CommentItem({ comment, depth, collapsed, onToggle }: CommentItem
   } as CSSProperties;
 
   return (
-    <li className="yact-item" data-depth={depth} style={itemStyle}>
+    <li className="yact-item" data-depth={depth} data-leaf={!hasChildren} style={itemStyle}>
+      {isNested && <span className={spineClass} aria-hidden="true" />}
+
       <div className="yact-rail">
         {config.renderThreadLine ? (
           config.renderThreadLine(comment, ctx)
         ) : (
-          (!isCollapsed && hasChildren) && <span className="yact-line" aria-hidden="true" />
+          showLine && <span className="yact-line" aria-hidden="true" />
         )}
         {canCollapse && part(config.renderToggle, Toggle)}
       </div>
@@ -103,11 +112,13 @@ export function CommentItem({ comment, depth, collapsed, onToggle }: CommentItem
 
       {!isCollapsed && hasChildren && (
         <ul className="yact-children">
-          {children.map((child) => (
+          {children.map((child, index) => (
             <CommentItem
               key={child.id}
               comment={child}
               depth={depth + 1}
+              isFirst={index === 0}
+              isLast={index === children.length - 1}
               collapsed={collapsed}
               onToggle={onToggle}
             />

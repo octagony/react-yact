@@ -18,6 +18,8 @@ export const YACT_DENSITY_COMPACT = 'compact';
 export const YACT_DENSITY_COZY = 'cozy';
 export const YACT_DENSITY_ROOMY = 'roomy';
 
+export const MIN_RAIL = 24;
+
 export const UNIT_STEPS: ReadonlyArray<readonly [Intl.RelativeTimeFormatUnit, number]> = [
   ['year', 31536000],
   ['month', 2592000],
