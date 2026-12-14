@@ -25,6 +25,7 @@ export interface ICommentTreeConfig extends ICommentTreeSlots {
   threadPalette?: readonly string[];
   formatTime: (date: Date) => string;
   gap: number;
+  toggleGap: number;
   labels: {
     op: string;
     edited: string;

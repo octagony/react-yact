@@ -14,9 +14,8 @@
   --yact-elbow: 12px;
   --yact-elbow-drop: 6px;
   --yact-toggle-size: 14px;
-  --yact-toggle-clearance: 5px;
-  --yact-line-offset: calc(var(--yact-toggle-size) / 2 + var(--yact-toggle-clearance));
-
+  --yact-toggle-gap: 8px;
+  --yact-line-offset: calc(var(--yact-toggle-size) / 2 + var(--yact-toggle-gap));
   --yact-bg: #0b0f17;
   --yact-surface: #121826;
   --yact-surface-2: #182031;

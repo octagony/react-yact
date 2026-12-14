@@ -10,7 +10,7 @@ import { Avatar } from '@/components/parts/Avatar';
 import { Author } from '@/components/parts/Author';
 import { Timestamp } from '@/components/parts/Timestamp';
 import { Score } from '@/components/parts/Score';
-import { MIN_RAIL } from '@/utils/constants';
+import { MIN_RAIL, TOGGLE_SIZE } from '@/utils/constants';
 
 export function CommentItem({
   comment,
@@ -27,7 +27,8 @@ export function CommentItem({
   const canCollapse = config.collapsible && hasChildren;
   const atDepthLimit = depth >= config.maxDepth;
   const isNested = depth > 0;
-  const indent = atDepthLimit ? MIN_RAIL : Math.max(config.indent, MIN_RAIL);
+  const minRail = Math.max(MIN_RAIL, config.toggleGap + TOGGLE_SIZE);
+  const indent = atDepthLimit ? minRail : Math.max(config.indent, minRail);
   const palette = config.threadPalette;
   const colored = palette && palette.length > 0;
   const showLine = !isCollapsed && hasChildren;

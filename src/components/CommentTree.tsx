@@ -49,6 +49,7 @@ function CommentTreeRoot({
     '--yact-font-family': config.fontFamily,
     '--yact-font-size': `${config.fontSize}px`,
     '--yact-gap': `${config.gap}px`,
+    '--yact-toggle-gap': `${config.toggleGap}px`,
   } as CSSProperties;
 
   return (

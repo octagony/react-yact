@@ -19,6 +19,7 @@ export const YACT_DENSITY_COZY = 'cozy';
 export const YACT_DENSITY_ROOMY = 'roomy';
 
 export const MIN_RAIL = 24;
+export const TOGGLE_SIZE = 14;
 
 export const UNIT_STEPS: ReadonlyArray<readonly [Intl.RelativeTimeFormatUnit, number]> = [
   ['year', 31536000],
@@ -53,6 +54,7 @@ export const DEFAULT_CONFIG: ICommentTreeConfig = {
   autoCollapseDepth: 0,
   formatTime: formatRelativeTime,
   gap: 18,
+  toggleGap: 8,
   labels: {
     op: 'OP',
     edited: 'Edited',
